@@ -8,6 +8,10 @@
 <meta property="og:title" content="Casper's Christening · January 10, 2027">
 <meta property="og:description" content="You are invited to the christening of Casper C. Diputado on January 10, 2027. Please RSVP.">
 <meta property="og:type" content="website">
+<meta property="og:url" content="https://kennethdiputado.github.io/casper-rsvp/">
+<meta property="og:image:width" content="1920">
+<meta property="og:image:height" content="951">
+<meta property="og:image:alt" content="Casper C. Diputado">
 <meta property="og:image" content="https://kennethdiputado.github.io/casper-rsvp/casper-img.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,19 +19,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #faf7f2; --surface: #ffffff; --text: #2f3a32; --muted: #6b766d;
-    --accent: #9a7b3c; --accent-soft: #efe6d2; --sage: #7d9180;
-    --border: #e6dfd2; --danger: #a4463a;
+    --bg: #d9f0fc; --surface: #ffffff; --text: #24507a; --muted: #5a7fa3;
+    --accent: #4fb0e6; --accent-soft: #e6f6fd; --sage: #8fd0ee;
+    --border: #d4ecf9; --danger: #b04a4a;
     --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
     --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     color-scheme: light;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #1b201c; --surface: #242b25; --text: #ece7dc; --muted: #a7b1a7;
-      --accent: #d4b570; --accent-soft: #33301f; --sage: #9fb3a2;
-      --border: #3a4339; --danger: #e08a7e; color-scheme: dark;
-    }
   }
   * { box-sizing: border-box; }
   html { scroll-padding-top: env(safe-area-inset-top, 0px); }
@@ -82,7 +79,7 @@
   .choice input { accent-color: var(--accent); }
   button {
     font: inherit; font-weight: 600; font-size: 16px; padding: 14px; border: 0; border-radius: 12px;
-    background: var(--accent); color: #fff; cursor: pointer; width: 100%;
+    background: #2f86c2; color: #fff; cursor: pointer; width: 100%;
   }
   button:disabled { opacity: 0.6; cursor: default; }
   .error { color: var(--danger); font-size: 14px; min-height: 20px; margin: 0; text-align: center; }
@@ -128,7 +125,6 @@
 
 <header class="hero wrap">
   <div class="cross">✝</div>
-  <!-- PHOTO PLACEHOLDER: replace this div with <img src="YOUR_PHOTO_URL" alt="Casper" style="width:180px;height:180px;border-radius:50%;object-fit:cover;"> -->
   <img class="photo" src="casper-img.jpg" alt="Casper C. Diputado" style="width:180px;height:180px;margin:20px auto 0;display:block;border-radius:50%;object-fit:cover;border:2px solid var(--accent);">
   <div class="eyebrow">You are invited to the christening of</div>
   <h1>Casper C. Diputado</h1>
@@ -193,7 +189,6 @@
       <span class="tag">RSVP</span>
       <h2>Kindly confirm your attendance</h2>
 
-      <!-- Step 2: RSVP details -->
       <div id="rsvpStep" class="step">
         <form class="stack" id="rsvpForm">
           <label>Full name
@@ -209,19 +204,11 @@
               <label><input type="radio" name="attending" value="No"> Sorry, not this time</label>
             </div>
           </div>
-          <label>Number of guests (including you)
-            <select id="guests" required>
-              <option value="">Select</option>
-              <option>1</option><option>2</option><option>3</option><option>4</option>
-              <option>5</option>
-            </select>
-          </label>
           <button type="submit" id="submitBtn">Submit RSVP</button>
           <div class="error" id="rsvpError" role="alert"></div>
         </form>
       </div>
 
-      <!-- Confirmation -->
       <div id="doneStep" class="hidden step">
         <p class="thanks">Thank you! Your RSVP has been received.</p>
         <p>We look forward to celebrating with you.</p>
@@ -253,8 +240,7 @@
     const payload = {
       fullName: document.getElementById("fullName").value.trim(),
       contact: document.getElementById("contact").value.trim(),
-      attending: rsvpForm.attending.value,
-      guests: document.getElementById("guests").value
+      attending: rsvpForm.attending.value
     };
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending...";
