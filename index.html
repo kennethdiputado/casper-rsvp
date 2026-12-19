@@ -148,6 +148,11 @@
   .schedule dd { margin:0; }
   .schedule div:last-child { font-weight:600; border-bottom:1px solid var(--border); }
   @media(max-width:370px) { .schedule div { grid-template-columns:1fr; gap:0; } }
+  .venue p { margin:0 0 14px; font-size:15px; color:var(--muted); }
+  .venue nav { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr)); gap:10px; }
+  .venue a { display:grid; place-items:center; min-height:46px; padding:8px; border:1px solid var(--accent); border-radius:10px; color:var(--accent); font:600 14px var(--sans); text-decoration:none; }
+  .venue a:first-child { background:var(--accent); color:white; }
+  .venue a:hover { background:var(--text); color:white; }
 </style>
 </head>
 <body>
@@ -180,14 +185,12 @@
         <div><dt>10:00 AM</dt><dd>Holy Mass</dd></div>
         <div><dt>11:30 AM</dt><dd>Casper’s baptism</dd></div>
       </dl>
-      <div class="row">
-        <div class="icon">📍</div>
-        <div>
-          <h3>Location</h3>
-          <p>San Roque Parish, Yati, Liloan, Cebu</p>
-          <p class="plus">Plus Code: 9XRM+233</p>
-          <a class="map" href="https://maps.google.com/?q=9XRM%2B233+Liloan+Cebu" target="_blank" rel="noopener">Open in Google Maps →</a>
-        </div>
+      <div class="venue">
+        <p>Barangay Yati, Liloan, Cebu 6002</p>
+        <nav aria-label="Directions to San Roque Parish">
+          <a href="https://www.google.com/maps/dir/?api=1&amp;destination=San%20Roque%20Parish%2C%20Barangay%20Yati%2C%20Liloan%2C%20Cebu%206002&amp;destination_place_id=ChIJo5DxGTG9qTMRPdxWV0x_e2g" target="_blank" rel="noopener" aria-label="Google Maps directions to San Roque Parish">Google Maps ↗</a>
+          <a href="https://www.waze.com/live-map/directions/ph/central-visayas/liloan/san-roque-parish?to=place.ChIJo5DxGTG9qTMRPdxWV0x_e2g" target="_blank" rel="noopener" aria-label="Waze directions to San Roque Parish">Waze ↗</a>
+        </nav>
       </div>
     </div>
   </section>
@@ -196,17 +199,15 @@
 
   <section>
     <div class="card">
-      <span class="tag">The Celebration</span>
-      <h2>Lunch</h2>
-      <div class="row">
-        <div class="icon">🍽️</div>
-        <div>
-          <h3>Orosia Food Park</h3>
-          <p>12:00 PM (noon)</p>
-          <p>9XH7+C58, National Highway, Consolacion, 6001 Cebu</p>
-          <p class="plus">Plus Code: 9XH7+C58</p>
-          <a class="map" href="https://maps.google.com/?q=9XH7%2BC58+Consolacion+Cebu" target="_blank" rel="noopener">Open in Google Maps →</a>
-        </div>
+      <span class="tag">Lunch Reception</span>
+      <h2>Orosia Food Park</h2>
+      <p class="schedule-title">12:00 PM (noon)</p>
+      <div class="venue">
+        <p>Cebu North Road (National Highway), Consolacion, Cebu 6001</p>
+        <nav aria-label="Directions to Orosia Food Park">
+          <a href="https://www.google.com/maps/dir/?api=1&amp;destination=Orosia%20Food%20Park%2C%20Cebu%20North%20Road%20(National%20Highway)%2C%20Consolacion%2C%20Cebu%206001&amp;destination_place_id=ChIJuevGibqiqTMR8qWmZ1hT2Kk" target="_blank" rel="noopener" aria-label="Google Maps directions to Orosia Food Park">Google Maps ↗</a>
+          <a href="https://www.waze.com/live-map/directions/orosia-food-park-cebu-north-rd-consolacion?to=place.w.81264744.812385294.5500884" target="_blank" rel="noopener" aria-label="Waze directions to Orosia Food Park">Waze ↗</a>
+        </nav>
       </div>
     </div>
 
