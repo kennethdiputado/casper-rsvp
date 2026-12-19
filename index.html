@@ -141,6 +141,13 @@
   .choice label:has(:checked) { background:var(--accent-soft); border-color:var(--accent); }
   button:hover:enabled { background:var(--text); }
   @media(max-width:380px) { .choice { flex-direction:column; } }
+  .schedule-title { font-size:15px; color:var(--muted); margin:6px 0 12px; }
+  .schedule { margin:0 0 22px; font-size:15px; }
+  .schedule div { display:grid; grid-template-columns:7.5em 1fr; gap:8px; padding:11px 0; border-top:1px solid var(--border); }
+  .schedule dt { font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums; }
+  .schedule dd { margin:0; }
+  .schedule div:last-child { font-weight:600; border-bottom:1px solid var(--border); }
+  @media(max-width:370px) { .schedule div { grid-template-columns:1fr; gap:0; } }
 </style>
 </head>
 <body>
@@ -166,18 +173,18 @@
     <div class="card">
       <span class="tag">The Ceremony</span>
       <h2>San Roque Parish</h2>
-      <div class="row">
-        <div class="icon">⛪</div>
-        <div>
-          <h3>Christening Mass</h3>
-          <p>Time: To be confirmed</p>
-        </div>
-      </div>
+      <h3 class="schedule-title">Sunday, January 10, 2027</h3>
+      <dl class="schedule">
+        <div><dt>8:15 AM</dt><dd>Attendance check</dd></div>
+        <div><dt>8:30–9:30 AM</dt><dd>Seminar</dd></div>
+        <div><dt>10:00 AM</dt><dd>Holy Mass</dd></div>
+        <div><dt>11:30 AM</dt><dd>Casper’s baptism</dd></div>
+      </dl>
       <div class="row">
         <div class="icon">📍</div>
         <div>
           <h3>Location</h3>
-          <p>San Roque Parish, Liloan, Cebu</p>
+          <p>San Roque Parish, Yati, Liloan, Cebu</p>
           <p class="plus">Plus Code: 9XRM+233</p>
           <a class="map" href="https://maps.google.com/?q=9XRM%2B233+Liloan+Cebu" target="_blank" rel="noopener">Open in Google Maps →</a>
         </div>
@@ -255,7 +262,7 @@
   // ===== EDIT THESE =====
   const CONFIG = {
     scriptUrl: "https://script.google.com/macros/s/AKfycbzPep7nO_y_BkeFkRj54vTqCL25XoKoRB16WIPVMe3XlP_csnKwnbchbDpoaJzUGx4_/exec",
-    eventDate: new Date("2027-01-10T09:00:00+08:00")
+    eventDate: new Date("2027-01-10T08:15:00+08:00")
   };
   // ======================
 
