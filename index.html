@@ -153,8 +153,6 @@
   .venue a { display:grid; place-items:center; min-height:46px; padding:8px; border:1px solid var(--accent); border-radius:10px; color:var(--accent); font:600 14px var(--sans); text-decoration:none; }
   .venue a:first-child { background:var(--accent); color:white; }
   .venue a:hover { background:var(--text); color:white; }
-  #lullaby { width:auto; max-width:100%; margin-top:18px; border:1px solid #bda375; background:var(--surface); color:var(--text); font-size:14px; min-height:44px; padding:10px 18px; border-radius:24px; }
-  #lullaby:hover { background:var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -166,7 +164,6 @@
   <h1>Casper C. Diputado</h1>
   <p class="parents">Son of Kenneth T. Diputado and Kristine Jane Cartuciano</p>
   <p class="lead">Join us as we celebrate this beautiful milestone in Casper’s journey of faith.</p>
-  <button type="button" id="lullaby">▶  Play Brahms’ Lullaby</button>
   <div class="date">Sunday, January 10, 2027</div>
   <div class="countdown" aria-live="polite">
     <div><b id="d">--</b><span>Days</span></div>
@@ -362,37 +359,28 @@
     }
     return buffer;
   }
-  const button = document.getElementById('lullaby');
   const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) { button.hidden=true; return; }
+  if (!Audio) return;
   let ctx, source;
-  function sync() {
-    const playing = ctx.state === 'running' && !!source;
-    button.textContent = playing ? 'Ⅱ  Pause Brahms’ Lullaby' : '▶  Play Brahms’ Lullaby';
-  }
-  button.addEventListener('click', async () => {
-    button.disabled=true;
+  const events = ['click', 'touchend', 'keydown'];
+  async function startMusic() {
     try {
-      if (!ctx) {
-        ctx = new Audio();
-        ctx.onstatechange=sync;
-      }
-      if (source && ctx.state==='running') await ctx.suspend();
-      else {
-        await ctx.resume();
-        if (!source) {
-          const player=ctx.createBufferSource();
-          player.buffer=render(ctx);
-          player.loop=true;
-          player.connect(ctx.destination);
-          player.start();
-          source=player;
-        }
-      }
-      sync();
-    } catch { button.textContent='Retry Brahms’ Lullaby'; }
-    finally { button.disabled=false; }
-  });
+      if (!ctx) ctx = new Audio();
+      if (ctx.state !== 'running') await ctx.resume();
+      if (ctx.state !== 'running' || source) return;
+      const player = ctx.createBufferSource();
+      player.buffer = render(ctx);
+      player.loop = true;
+      player.connect(ctx.destination);
+      player.start();
+      source = player;
+      events.forEach(type => document.removeEventListener(type, startMusic, true));
+    } catch {
+      // Keep the gesture listeners active if the browser blocks autoplay.
+    }
+  }
+  events.forEach(type => document.addEventListener(type, startMusic, {capture:true, passive:true}));
+  startMusic();
 })();
 </script>
 </body>
