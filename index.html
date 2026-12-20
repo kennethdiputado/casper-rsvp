@@ -395,7 +395,9 @@
   });
   for (const event of ['click','touchend','keydown'])
     document.addEventListener(event,startMusic,{capture:true, passive:true});
-  startMusic();
+  if (document.readyState === 'complete') startMusic();
+  else window.addEventListener('load', startMusic, {once:true});
+  document.addEventListener('visibilitychange', startMusic);
 })();
 </script>
 </body>
