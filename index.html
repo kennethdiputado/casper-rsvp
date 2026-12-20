@@ -153,6 +153,8 @@
   .venue a { display:grid; place-items:center; min-height:46px; padding:8px; border:1px solid var(--accent); border-radius:10px; color:var(--accent); font:600 14px var(--sans); text-decoration:none; }
   .venue a:first-child { background:var(--accent); color:white; }
   .venue a:hover { background:var(--text); color:white; }
+  #lullaby { width:auto; max-width:100%; margin-top:18px; border:1px solid #bda375; background:var(--surface); color:var(--text); font-size:14px; min-height:44px; padding:10px 18px; border-radius:24px; }
+  #lullaby:hover { background:var(--accent-soft); }
 </style>
 </head>
 <body>
@@ -164,6 +166,7 @@
   <h1>Casper C. Diputado</h1>
   <p class="parents">Son of Kenneth T. Diputado and Kristine Jane Cartuciano</p>
   <p class="lead">Join us as we celebrate this beautiful milestone in Casper’s journey of faith.</p>
+  <button type="button" id="lullaby">▶  Play Brahms’ Lullaby</button>
   <div class="date">Sunday, January 10, 2027</div>
   <div class="countdown" aria-live="polite">
     <div><b id="d">--</b><span>Days</span></div>
@@ -333,6 +336,64 @@
   document.getElementById("fullName").focus({ preventScroll: true });
   tick();
   setInterval(tick, 30000);
+</script>
+<script>
+(() => {
+  // J. Brahms, Wiegenlied, Op. 49 No. 4 (Simrock, c. 1868).
+  // Simplified melody in E-flat, rendered as soft chimes. Durations in eighths.
+  const notes = 'G1 G1 B3 G1 G2 B2 -2 G1 B1 e2 d3 c1 c2 B2 F1 G1 A2 F2 F1 G1 A2 -2 F1 A1 d1 c1 B2 d2 e2 -2 E1 E1 e4 c1 A1 B4 G1 E1 A2 B2 c2 B4 E1 E1 e4 c1 A1 B4 G1 E1 A2 G2 F2 E4 -6';
+  function render(ctx) {
+    const step = 0.4, rate = 24000;
+    const pitch = {E:63,F:65,G:67,A:68,B:70,c:72,d:74,e:75};
+    const buffer = ctx.createBuffer(1, 102 * step * rate, rate);
+    const samples = buffer.getChannelData(0);
+    let start = 0;
+    for (const [key, length] of notes.split(' ')) {
+      const duration = Number(length) * step;
+      if (key !== '-') {
+        const omega = 2 * Math.PI * 440 * 2 ** ((pitch[key]-69)/12);
+        for (let i=0; i<(duration+0.6)*rate; i++) {
+          const t=i/rate, phase=omega*t;
+          const env=Math.min(1,t/0.025)*Math.exp(-1.65*t)*Math.max(0,Math.min(1,(duration+0.6-t)/0.6))**2;
+          samples[start+i] += 0.115*env*(Math.sin(phase)+0.22*Math.sin(2*phase)+0.07*Math.sin(3*phase));
+        }
+      }
+      start += Math.round(duration*rate);
+    }
+    return buffer;
+  }
+  const button = document.getElementById('lullaby');
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) { button.hidden=true; return; }
+  let ctx, source;
+  function sync() {
+    const playing = ctx.state === 'running' && !!source;
+    button.textContent = playing ? 'Ⅱ  Pause Brahms’ Lullaby' : '▶  Play Brahms’ Lullaby';
+  }
+  button.addEventListener('click', async () => {
+    button.disabled=true;
+    try {
+      if (!ctx) {
+        ctx = new Audio();
+        ctx.onstatechange=sync;
+      }
+      if (source && ctx.state==='running') await ctx.suspend();
+      else {
+        await ctx.resume();
+        if (!source) {
+          const player=ctx.createBufferSource();
+          player.buffer=render(ctx);
+          player.loop=true;
+          player.connect(ctx.destination);
+          player.start();
+          source=player;
+        }
+      }
+      sync();
+    } catch { button.textContent='Retry Brahms’ Lullaby'; }
+    finally { button.disabled=false; }
+  });
+})();
 </script>
 </body>
 </html>
