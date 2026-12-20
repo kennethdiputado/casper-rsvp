@@ -164,6 +164,7 @@
   <h1>Casper C. Diputado</h1>
   <p class="parents">Son of Kenneth T. Diputado and Kristine Jane Cartuciano</p>
   <p class="lead">Join us as we celebrate this beautiful milestone in Casper’s journey of faith.</p>
+  <p id="music-hint" class="hint" hidden>♪ Tap anywhere for music</p>
   <div class="date">Sunday, January 10, 2027</div>
   <div class="countdown" aria-live="polite">
     <div><b id="d">--</b><span>Days</span></div>
@@ -338,14 +339,13 @@
 (() => {
   // Twinkle, Twinkle, Little Star — adapted from the theme of Mozart K.265
   // (Breitkopf & Härtel, 1878). Soft synthesized piano with octave chimes.
-  function render(ctx) {
+  function render() {
     const rate = 24000, beat = 60 / 68;
     const opening = ['CCGG','AAG-','FFEE','DDC-'];
     const bars = [...opening,'GGFF','EED-','GGFF','EED-',...opening];
     const pitch = {C:60,D:62,E:64,F:65,G:67,A:69};
     const bass = [48,41,41,43,48,43,48,43,48,41,41,43];
-    const buffer = ctx.createBuffer(1, Math.ceil(51*beat*rate), rate);
-    const samples = buffer.getChannelData(0);
+    const samples = new Float32Array(Math.ceil(51*beat*rate));
     function strike(at, midi, gain, hold, bell=false) {
       const start=Math.round(at*beat*rate);
       const w=2*Math.PI*440*2**((midi-69)/12);
@@ -369,29 +369,32 @@
         if(held || (j===0 && b%4===0)) strike(at+0.022,pitch[key]+12,0.014,1.5,true);
       });
     });
-    return buffer;
+    // Encode the same performance as PCM for native mobile media playback.
+    const bytes = samples.length*2;
+    const wav = new DataView(new ArrayBuffer(44+bytes));
+    for (const [offset,tag] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])
+      [...tag].forEach((c,i)=>wav.setUint8(offset+i,c.charCodeAt(0)));
+    for (const [offset,value] of [[4,36+bytes],[16,16],[24,rate],[28,rate*2],[40,bytes]])
+      wav.setUint32(offset,value,true);
+    for (const [offset,value] of [[20,1],[22,1],[32,2],[34,16]])
+      wav.setUint16(offset,value,true);
+    samples.forEach((v,i)=>wav.setInt16(44+i*2,Math.round(32767*Math.max(-1,Math.min(1,v*2))),true));
+    return new Blob([wav.buffer],{type:'audio/wav'});
   }
-  const Audio = window.AudioContext || window.webkitAudioContext;
-  if (!Audio) return;
-  let ctx, source;
-  const events = ['click', 'touchend', 'keydown'];
-  async function startMusic() {
-    try {
-      if (!ctx) ctx = new Audio();
-      if (ctx.state !== 'running') await ctx.resume();
-      if (ctx.state !== 'running' || source) return;
-      const player = ctx.createBufferSource();
-      player.buffer = render(ctx);
-      player.loop = true;
-      player.connect(ctx.destination);
-      player.start();
-      source = player;
-      events.forEach(type => document.removeEventListener(type, startMusic, true));
-    } catch {
-      // Keep the gesture listeners active if the browser blocks autoplay.
-    }
+  const music = new Audio(URL.createObjectURL(render()));
+  music.loop = true;
+  const hint = document.getElementById('music-hint');
+  function startMusic() {
+    if (!music.paused || document.hidden) return;
+    music.play().catch(() => { if (music.paused) hint.hidden=false; });
   }
-  events.forEach(type => document.addEventListener(type, startMusic, {capture:true, passive:true}));
+  music.addEventListener('playing',()=>{ hint.hidden=true; });
+  music.addEventListener('error',()=>{
+    hint.textContent='Music unavailable. Please refresh the page.';
+    hint.hidden=false;
+  });
+  for (const event of ['click','touchend','keydown'])
+    document.addEventListener(event,startMusic,{capture:true, passive:true});
   startMusic();
 })();
 </script>
