@@ -336,27 +336,39 @@
 </script>
 <script>
 (() => {
-  // J. Brahms, Wiegenlied, Op. 49 No. 4 (Simrock, c. 1868).
-  // Simplified melody in E-flat, rendered as soft chimes. Durations in eighths.
-  const notes = 'G1 G1 B3 G1 G2 B2 -2 G1 B1 e2 d3 c1 c2 B2 F1 G1 A2 F2 F1 G1 A2 -2 F1 A1 d1 c1 B2 d2 e2 -2 E1 E1 e4 c1 A1 B4 G1 E1 A2 B2 c2 B4 E1 E1 e4 c1 A1 B4 G1 E1 A2 G2 F2 E4 -6';
+  // Twinkle, Twinkle, Little Star — adapted from the theme of Mozart K.265
+  // (Breitkopf & Härtel, 1878). Soft synthesized piano with octave chimes.
   function render(ctx) {
-    const step = 0.4, rate = 24000;
-    const pitch = {E:63,F:65,G:67,A:68,B:70,c:72,d:74,e:75};
-    const buffer = ctx.createBuffer(1, 102 * step * rate, rate);
+    const rate = 24000, beat = 60 / 68;
+    const opening = ['CCGG','AAG-','FFEE','DDC-'];
+    const bars = [...opening,'GGFF','EED-','GGFF','EED-',...opening];
+    const pitch = {C:60,D:62,E:64,F:65,G:67,A:69};
+    const bass = [48,41,41,43,48,43,48,43,48,41,41,43];
+    const buffer = ctx.createBuffer(1, Math.ceil(51*beat*rate), rate);
     const samples = buffer.getChannelData(0);
-    let start = 0;
-    for (const [key, length] of notes.split(' ')) {
-      const duration = Number(length) * step;
-      if (key !== '-') {
-        const omega = 2 * Math.PI * 440 * 2 ** ((pitch[key]-69)/12);
-        for (let i=0; i<(duration+0.6)*rate; i++) {
-          const t=i/rate, phase=omega*t;
-          const env=Math.min(1,t/0.025)*Math.exp(-1.65*t)*Math.max(0,Math.min(1,(duration+0.6-t)/0.6))**2;
-          samples[start+i] += 0.115*env*(Math.sin(phase)+0.22*Math.sin(2*phase)+0.07*Math.sin(3*phase));
-        }
+    function strike(at, midi, gain, hold, bell=false) {
+      const start=Math.round(at*beat*rate);
+      const w=2*Math.PI*440*2**((midi-69)/12);
+      for(let i=0;i<(hold+1.2)*rate && start+i<samples.length;i++){
+        const t=i/rate, p=w*t;
+        const release=Math.max(0,1-Math.max(0,t-hold)/1.2)**3;
+        const env=gain*Math.min(1,t/0.012)*release*Math.exp(-(bell?1.75:1.15)*t);
+        const tone=bell ? Math.sin(p)+0.12*Math.sin(2.71*p)
+          : 0.65*Math.sin(p)+0.35*Math.sin(1.0011*p)
+            +Math.exp(-2.6*t)*(0.42*Math.sin(2.0006*p)+0.2*Math.sin(3.002*p)+0.08*Math.sin(4.006*p));
+        samples[start+i]+=env*tone;
       }
-      start += Math.round(duration*rate);
     }
+    bars.forEach((bar,b)=>{
+      strike(4*b,bass[b],0.038,1.6);
+      if(b===3 || b===11) strike(4*b+2,48,0.046,1.9);
+      [...bar].forEach((key,j)=>{
+        if(key==='-') return;
+        const at=4*b+j, held=bar[j+1]==='-';
+        strike(at,pitch[key],[0.099,0.077,0.092,0.074][j],held?1.65:0.78);
+        if(held || (j===0 && b%4===0)) strike(at+0.022,pitch[key]+12,0.014,1.5,true);
+      });
+    });
     return buffer;
   }
   const Audio = window.AudioContext || window.webkitAudioContext;
